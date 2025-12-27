@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GearGuard - Equipment Maintenance Management System</title>
+    <link rel="stylesheet" href="style2.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">GearGuard ERP</div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="equipment">Equipment</button>
+                <button class="nav-tab" data-tab="maintenance">Maintenance</button>
+                <button class="nav-tab" data-tab="calendar">Calendar</button>
+            </div>
+        </nav>
+
+        <!-- Equipment Tab -->
+        <div id="equipment" class="tab-content active">
+            <div class="tab-header">
+                <h2>Equipment Management</h2>
+                <button class="btn btn-primary" onclick="showEquipmentForm()">+ New Equipment</button>
+            </div>
+            
+            <!-- Equipment Form -->
+            <div id="equipmentForm" class="form-container hidden">
+                <div class="form-header">
+                    <h3>Create Equipment</h3>
+                    <button class="btn btn-secondary" onclick="hideEquipmentForm()">×</button>
+                </div>
+                <form id="equipmentFormData">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Equipment Name *</label>
+                            <input type="text" id="equipName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Serial Number *</label>
+                            <input type="text" id="equipSerial" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <input type="text" id="equipDept">
+                        </div>
+                        <div class="form-group">
+                            <label>Assigned Employee</label>
+                            <input type="text" id="equipEmployee">
+                        </div>
+                        <div class="form-group">
+                            <label>Purchase Date</label>
+                            <input type="date" id="equipPurchase">
+                        </div>
+                        <div class="form-group">
+                            <label>Warranty End Date</label>
+                            <input type="date" id="equipWarranty">
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="equipLocation">
+                        </div>
+                        <div class="form-group">
+                            <label>Default Maintenance Team</label>
+                            <select id="equipTeam">
+                                <option value="Team A">Team A</option>
+                                <option value="Team B">Team B</option>
+                                <option value="Team C">Team C</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Default Technician</label>
+                            <input type="text" id="equipTech" list="techList">
+                            <datalist id="techList">
+                                <option value="John Doe">
+                                <option value="Jane Smith">
+                                <option value="Mike Johnson">
+                                <option value="Sarah Wilson">
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Equipment</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideEquipmentForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Equipment List -->
+            <div class="list-container">
+                <div class="list-filters">
+                    <input type="text" id="equipSearch" placeholder="Search equipment..." oninput="filterEquipment()">
+                    <select id="equipFilter" onchange="filterEquipment()">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="scrapped">Scrapped</option>
+                    </select>
+                </div>
+                <div id="equipmentList" class="equipment-grid"></div>
+            </div>
+        </div>
+
+        <!-- Maintenance Tab -->
+        <div id="maintenance" class="tab-content hidden">
+            <div class="tab-header">
+                <h2>Maintenance Requests</h2>
+                <button class="btn btn-primary" onclick="showRequestForm()">+ New Request</button>
+            </div>
+
+            <!-- Request Form -->
+            <div id="requestForm" class="form-container hidden">
+                <div class="form-header">
+                    <h3>Create Maintenance Request</h3>
+                    <button class="btn btn-secondary" onclick="hideRequestForm()">×</button>
+                </div>
+                <form id="requestFormData">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Subject *</label>
+                            <input type="text" id="reqSubject" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Request Type *</label>
+                            <select id="reqType" onchange="toggleScheduledDate()" required>
+                                <option value="corrective">Corrective</option>
+                                <option value="preventive">Preventive</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Equipment *</label>
+                            <select id="reqEquipment" onchange="autoFillTeamTech()" required>
+                                <option value="">Select Equipment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Maintenance Team</label>
+                            <input type="text" id="reqTeam" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Assigned Technician</label>
+                            <input type="text" id="reqTech">
+                        </div>
+                        <div class="form-group">
+                            <label>Scheduled Date</label>
+                            <input type="date" id="reqScheduled" class="scheduled-date">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Request</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideRequestForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Kanban Board -->
+            <div class="kanban-board">
+                <div class="kanban-column" data-stage="new">
+                    <div class="column-header">
+                        <h3>New</h3>
+                        <span class="count" id="count-new">0</span>
+                    </div>
+                    <div class="kanban-cards" id="cards-new"></div>
+                </div>
+                <div class="kanban-column" data-stage="in_progress">
+                    <div class="column-header">
+                        <h3>In Progress</h3>
+                        <span class="count" id="count-progress">0</span>
+                    </div>
+                    <div class="kanban-cards" id="cards-progress"></div>
+                </div>
+                <div class="kanban-column" data-stage="repaired">
+                    <div class="column-header">
+                        <h3>Repaired</h3>
+                        <span class="count" id="count-repaired">0</span>
+                    </div>
+                    <div class="kanban-cards" id="cards-repaired"></div>
+                </div>
+                <div class="kanban-column" data-stage="scrap">
+                    <div class="column-header">
+                        <h3>Scrap</h3>
+                        <span class="count" id="count-scrap">0</span>
+                    </div>
+                    <div class="kanban-cards" id="cards-scrap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendar" class="tab-content hidden">
+            <div class="tab-header">
+                <h2>Preventive Maintenance Calendar</h2>
+                <button class="btn btn-primary" onclick="showRequestForm()">+ New Preventive</button>
+            </div>
+            <div id="calendarView" class="calendar-container"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
